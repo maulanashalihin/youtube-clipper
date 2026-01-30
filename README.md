@@ -1,6 +1,6 @@
 # 🎬 YouTube Clipper
 
-Aplikasi web untuk mendownload dan memotong video YouTube dengan kualitas Full HD (1080p).
+Aplikasi web untuk mendownload dan memotong video YouTube dengan kualitas Full HD (1080p). Dijalankan di komputer/laptop kamu sendiri.
 
 ## ✨ Fitur
 
@@ -9,60 +9,103 @@ Aplikasi web untuk mendownload dan memotong video YouTube dengan kualitas Full H
 - 📊 Progress bar real-time saat proses download
 - 🎨 Interface modern dan responsif
 - ⚡ Proses cepat dengan ffmpeg
+- 🔒 Aman - berjalan di lokal, data tidak keluar dari komputer
 
-## 🚀 Cara Menjalankan
+## 🚀 Cara Install & Jalankan (Local)
 
-### 1. Install Python
+### Prerequisites
 
-Minimal **Python 3.11** (disarankan 3.11+ untuk kompatibilitas terbaik).
+Pastikan sudah install:
+- **Python 3.11+** → [Download Python](https://www.python.org/downloads/)
+- **FFmpeg** → [Download FFmpeg](https://ffmpeg.org/download.html)
 
-Cek versi Python:
+### Step-by-Step
+
+#### 1. Clone atau Download Repo
+
 ```bash
-python3 --version
+git clone https://github.com/maulanashalihin/youtube-clipper.git
+cd youtube-clipper
 ```
 
-Kalau belum ada, install dulu:
-- **macOS**: `brew install python@3.11`
-- **Ubuntu/Debian**: `sudo apt-get install python3.11 python3.11-pip`
-- **Windows**: Download dari [python.org](https://python.org)
+Atau download ZIP dan extract.
 
-### 2. Install FFmpeg
-
-**macOS:**
-```bash
-brew install ffmpeg
-```
-
-**Ubuntu/Debian:**
-```bash
-sudo apt-get update
-sudo apt-get install ffmpeg
-```
-
-**Windows:**
-Download dari [https://ffmpeg.org/download.html](https://ffmpeg.org/download.html) dan tambahkan ke PATH.
-
-### 3. Install Python Dependencies
+#### 2. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4. Jalankan Aplikasi
+Atau kalau pakai `pip3`:
 
-**Cara 1 - Menggunakan script:**
+```bash
+pip3 install -r requirements.txt
+```
+
+#### 3. Jalankan Aplikasi
+
 ```bash
 python start.py
 ```
 
-**Cara 2 - Manual:**
+Atau:
+
 ```bash
-uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+python3 start.py
 ```
 
-### 4. Buka Browser
+#### 4. Buka di Browser
 
-Akses: [http://localhost:8000](http://localhost:8000)
+Buka: **http://localhost:8000**
+
+## 🖥️ Panduan per OS
+
+### Windows
+
+1. **Install Python 3.11+**
+   - Download dari [python.org](https://www.python.org/downloads/)
+   - Centang "Add Python to PATH" saat install
+
+2. **Install FFmpeg**
+   - Download dari [gyan.dev](https://www.gyan.dev/ffmpeg/builds/)
+   - Extract ke `C:\ffmpeg`
+   - Tambah `C:\ffmpeg\bin` ke PATH
+
+3. **Jalankan**
+   ```cmd
+   pip install -r requirements.txt
+   python start.py
+   ```
+
+### macOS
+
+```bash
+# Install Homebrew (kalau belum punya)
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+
+# Install Python & FFmpeg
+brew install python@3.11 ffmpeg
+
+# Clone & run
+git clone https://github.com/maulanashalihin/youtube-clipper.git
+cd youtube-clipper
+pip3 install -r requirements.txt
+python3 start.py
+```
+
+### Ubuntu/Debian
+
+```bash
+# Update & install dependencies
+sudo apt-get update
+sudo apt-get install python3.11 python3-pip ffmpeg
+
+# Clone & run
+git clone https://github.com/maulanashalihin/youtube-clipper.git
+cd youtube-clipper
+pip3 install -r requirements.txt
+python3 start.py
+```
 
 ## 📖 Cara Penggunaan
 
@@ -81,7 +124,7 @@ Akses: [http://localhost:8000](http://localhost:8000)
 
 - Durasi clip maksimal: **10 menit**
 - Kualitas maksimal: **1080p Full HD**
-- File akan dihapus otomatis setelah 1 jam
+- File hasil tersimpan di folder `downloads/` dan dihapus otomatis setelah 1 jam
 
 ## 🛠️ Tech Stack
 
@@ -89,32 +132,6 @@ Akses: [http://localhost:8000](http://localhost:8000)
 - **Video Download**: yt-dlp
 - **Video Processing**: FFmpeg
 - **Frontend**: HTML5 + CSS3 + Vanilla JavaScript
-
-## 🚀 Deployment ke VPS
-
-Lihat [DEPLOY.md](DEPLOY.md) untuk panduan lengkap deployment ke VPS.
-
-### Quick Deploy (Ubuntu/Debian)
-
-```bash
-# 1. Copy files ke VPS
-scp -r * root@your-vps:/opt/youtube-clipper/
-
-# 2. SSH ke VPS dan jalankan
-ssh root@your-vps
-cd /opt/youtube-clipper
-chmod +x deploy.sh
-./deploy.sh
-
-# 3. Start service
-systemctl start youtube-clipper
-```
-
-### Deploy dengan Docker
-
-```bash
-docker-compose up -d --build
-```
 
 ## 📁 Struktur Folder
 
@@ -129,43 +146,39 @@ youtube-clipper/
 └── README.md
 ```
 
-## 🔧 API Endpoints
-
-| Endpoint | Method | Deskripsi |
-|----------|--------|-----------|
-| `/` | GET | Halaman utama |
-| `/api/video-info` | GET | Get info video YouTube |
-| `/api/download` | POST | Download dan potong video |
-| `/api/progress/{id}` | GET | Cek progress download |
-| `/api/download-file/{filename}` | GET | Download file hasil |
-
-## 📝 Contoh Request API
-
-```bash
-# Get video info
-curl "http://localhost:8000/api/video-info?url=https://www.youtube.com/watch?v=eIBUjsTFw-U"
-
-# Download clip
-curl -X POST "http://localhost:8000/api/download" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "url": "https://www.youtube.com/watch?v=eIBUjsTFw-U",
-    "start_time": "16:35",
-    "end_time": "18:05"
-  }'
-```
-
 ## 🐛 Troubleshooting
 
-**Error: FFmpeg not found**
-- Pastikan FFmpeg sudah terinstall dan ada di PATH
+### "Python tidak ditemukan"
+```bash
+# Coba pakai python3
+python3 --version
+python3 start.py
+```
 
-**Error: Video too long**
-- Durasi clip maksimal 10 menit
+### "FFmpeg not found"
+- Pastikan FFmpeg sudah terinstall
+- Cek dengan: `ffmpeg -version`
+- Pastikan FFmpeg ada di PATH sistem
 
-**Error: Download failed**
-- Pastikan URL YouTube valid
-- Coba refresh dan coba lagi
+### "pip: command not found"
+```bash
+# macOS/Linux
+python3 -m pip install -r requirements.txt
+
+# Windows
+python -m pip install -r requirements.txt
+```
+
+### "Port 8000 sudah digunakan"
+```bash
+# Ubah port di start.py atau jalankan manual:
+uvicorn main:app --host 0.0.0.0 --port 8001 --reload
+```
+
+### Error saat download video
+- Pastikan URL YouTube valid dan bisa diakses
+- Cek koneksi internet
+- Beberapa video mungkin terkena region lock
 
 ## 📄 License
 

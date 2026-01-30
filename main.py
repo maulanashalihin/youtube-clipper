@@ -272,6 +272,175 @@ async def download_file(filename: str):
     )
 
 
+@app.get("/api/subtitles")
+async def get_subtitles(url: str, lang: str = "en"):
+    """Get available subtitles for a video"""
+    try:
+        ydl_opts = {
+            "quiet": True,
+            "no_warnings": True,
+            "skip_download": True,
+            "writesubtitles": True,
+            "writeautomaticsub": True,
+        }
+        
+        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+            info = ydl.extract_info(url, download=False)
+            
+            # Get manual subtitles
+            subtitles = info.get("subtitles", {})
+            # Get automatic captions
+            automatic_captions = info.get("automatic_captions", {})
+            
+            all_subs = {}
+            
+            # Process manual subtitles
+            for lang_code, subs in subtitles.items():
+                all_subs[lang_code] = {
+                    "type": "manual",
+                    "name": subs[0].get("name", lang_code) if subs else lang_code,
+                    "url": subs[0].get("url", "") if subs else ""
+                }
+            
+            # Process automatic captions
+            for lang_code, subs in automatic_captions.items():
+                if lang_code not in all_subs:
+                    all_subs[lang_code] = {
+                        "type": "auto",
+                        "name": subs[0].get("name", lang_code) if subs else lang_code,
+                        "url": subs[0].get("url", "") if subs else ""
+                    }
+            
+            return {
+                "video_id": info.get("id"),
+                "title": info.get("title"),
+                "available_subtitles": all_subs
+            }
+            
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Error fetching subtitles: {str(e)}")
+
+
+@app.post("/api/download-subtitle")
+async def download_subtitle(request: dict):
+    """Download subtitle file"""
+    try:
+        url = request.get("url")
+        lang = request.get("lang", "en")
+        sub_format = request.get("format", "srt")  # srt, vtt, json
+        
+        if not url:
+            raise HTTPException(status_code=400, detail="URL is required")
+        
+        # Create unique filename
+        video_id = f"subtitle_{datetime.now().strftime('%Y%m%d_%H%M%S')}_{os.urandom(4).hex()}"
+        output_file = DOWNLOAD_DIR / f"{video_id}.{sub_format}"
+        
+        # Download subtitle using yt-dlp
+        ydl_opts = {
+            "quiet": True,
+            "no_warnings": True,
+            "skip_download": True,
+            "writesubtitles": True,
+            "writeautomaticsub": True,
+            "subtitleslangs": [lang],
+            "subtitlesformat": sub_format,
+            "outtmpl": str(DOWNLOAD_DIR / video_id),
+        }
+        
+        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+            info = ydl.extract_info(url, download=False)
+            
+            # Try to download the subtitle
+            try:
+                ydl.download([url])
+            except Exception:
+                pass  # yt-dlp may fail but subtitle file might be created
+            
+            video_title = info.get("title", "video")
+        
+        # Find the downloaded subtitle file
+        possible_extensions = [sub_format, f"{lang}.{sub_format}", f"{lang}.vtt", f"{lang}.srt"]
+        found_file = None
+        
+        for ext in possible_extensions:
+            test_file = DOWNLOAD_DIR / f"{video_id}.{ext}"
+            if test_file.exists():
+                found_file = test_file
+                break
+            # Also check with language code
+            test_file = DOWNLOAD_DIR / f"{video_id}.{lang}.{ext}"
+            if test_file.exists():
+                found_file = test_file
+                break
+        
+        if not found_file:
+            # Try to download via URL if available
+            raise HTTPException(status_code=404, detail=f"Subtitle not available for language: {lang}")
+        
+        # Convert to requested format if needed
+        if sub_format == "txt" and found_file.suffix in [".srt", ".vtt"]:
+            # Convert subtitle to plain text
+            content = found_file.read_text(encoding="utf-8")
+            plain_text = convert_subtitle_to_text(content)
+            output_file = DOWNLOAD_DIR / f"{video_id}.txt"
+            output_file.write_text(plain_text, encoding="utf-8")
+            found_file.unlink()  # Delete original
+            found_file = output_file
+        
+        # Create a clean filename for download
+        safe_title = "".join(c for c in video_title if c.isalnum() or c in " -_").strip()
+        download_name = f"{safe_title}_{lang}.{sub_format}"
+        
+        return FileResponse(
+            path=found_file,
+            filename=download_name,
+            media_type="text/plain" if sub_format == "txt" else "application/octet-stream"
+        )
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error downloading subtitle: {str(e)}")
+
+
+def convert_subtitle_to_text(subtitle_content: str) -> str:
+    """Convert SRT/VTT subtitle to plain text"""
+    lines = subtitle_content.split("\n")
+    text_lines = []
+    skip_next = False
+    
+    for line in lines:
+        line = line.strip()
+        
+        # Skip empty lines
+        if not line:
+            continue
+        
+        # Skip subtitle number
+        if line.isdigit():
+            skip_next = True  # Skip the next line (timestamp)
+            continue
+        
+        # Skip timestamp lines (SRT format: 00:00:00,000 --> 00:00:00,000)
+        if "-->" in line or skip_next:
+            skip_next = False
+            continue
+        
+        # Skip WebVTT header
+        if line.startswith("WEBVTT") or line.startswith("NOTE") or line.startswith("STYLE"):
+            continue
+        
+        # Skip HTML-like tags
+        import re
+        line = re.sub(r'<[^>]+>', '', line)
+        
+        if line and line not in text_lines:
+            text_lines.append(line)
+    
+    return "\n".join(text_lines)
+
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=8000)

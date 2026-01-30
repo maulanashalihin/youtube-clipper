@@ -6,6 +6,7 @@ Aplikasi web untuk mendownload dan memotong video YouTube dengan kualitas Full H
 
 - 🎥 Download video YouTube dengan kualitas terbaik (sampai 1080p)
 - ✂️ Potong video dari waktu tertentu (contoh: 16:35 - 18:05)
+- 📝 Download subtitle (SRT, VTT, TXT) - manual & auto-generated
 - 📊 Progress bar real-time saat proses download
 - 🎨 Interface modern dan responsif
 - ⚡ Proses cepat dengan ffmpeg
@@ -109,6 +110,8 @@ python3 start.py
 
 ## 📖 Cara Penggunaan
 
+### ✂️ Video Clipper
+
 1. **Paste URL YouTube** di kolom yang tersedia
    - Contoh: `https://www.youtube.com/watch?v=eIBUjsTFw-U`
 
@@ -119,6 +122,18 @@ python3 start.py
 3. **Klik tombol "Proses & Download"**
 
 4. **Tunggu proses selesai**, kemudian download video hasil
+
+### 📝 Subtitle Downloader
+
+1. **Pilih tab "Subtitle Downloader"**
+
+2. **Paste URL YouTube**
+
+3. **Pilih subtitle** yang tersedia (manual atau auto-generated)
+
+4. **Pilih format**: SRT, VTT, atau TXT (plain text)
+
+5. **Klik Download**
 
 ## ⚠️ Batasan
 

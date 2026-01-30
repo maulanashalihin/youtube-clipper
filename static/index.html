@@ -45,6 +45,116 @@
             font-size: 1.1rem;
         }
 
+        /* Tab Navigation */
+        .tab-nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 0 10px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 14px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #888;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #e94560, #c73e54);
+            border-color: transparent;
+            color: #fff;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Subtitle specific styles */
+        .subtitle-list {
+            max-height: 300px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .subtitle-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .subtitle-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .subtitle-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .subtitle-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .subtitle-lang {
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .subtitle-type {
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        .subtitle-type.auto {
+            color: #4ade80;
+        }
+
+        .format-select {
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 0.9rem;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+
+        .format-select option {
+            background: #1a1a2e;
+            color: #fff;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+
         .card {
             background: rgba(255, 255, 255, 0.05);
             backdrop-filter: blur(10px);
@@ -329,51 +439,107 @@
             <p>Download dan potong video YouTube dengan mudah</p>
         </header>
 
-        <div class="card">
-            <div class="error-message" id="errorMessage"></div>
-            
-            <form id="clipperForm">
-                <div class="form-group">
-                    <label for="videoUrl">URL YouTube</label>
-                    <input 
-                        type="url" 
-                        id="videoUrl" 
-                        placeholder="https://www.youtube.com/watch?v=..."
-                        required
-                    >
-                </div>
+        <!-- Tab Navigation -->
+        <div class="tab-nav">
+            <button class="tab-btn active" data-tab="clipper" onclick="switchTab('clipper')">
+                ✂️ Video Clipper
+            </button>
+            <button class="tab-btn" data-tab="subtitle" onclick="switchTab('subtitle')">
+                📝 Subtitle Downloader
+            </button>
+        </div>
 
-                <div class="time-inputs">
+        <!-- Video Clipper Tab -->
+        <div id="clipperTab" class="tab-content active">
+            <div class="card">
+                <div class="error-message" id="errorMessage"></div>
+                
+                <form id="clipperForm">
                     <div class="form-group">
-                        <label for="startTime">Waktu Mulai</label>
+                        <label for="videoUrl">URL YouTube</label>
                         <input 
-                            type="text" 
-                            id="startTime" 
-                            placeholder="16:35"
-                            pattern="[0-9]+:[0-5][0-9](:[0-5][0-9])?"
+                            type="url" 
+                            id="videoUrl" 
+                            placeholder="https://www.youtube.com/watch?v=..."
                             required
                         >
-                        <div class="time-hint">Format: MM:SS atau HH:MM:SS</div>
                     </div>
 
+                    <div class="time-inputs">
+                        <div class="form-group">
+                            <label for="startTime">Waktu Mulai</label>
+                            <input 
+                                type="text" 
+                                id="startTime" 
+                                placeholder="16:35"
+                                pattern="[0-9]+:[0-5][0-9](:[0-5][0-9])?"
+                                required
+                            >
+                            <div class="time-hint">Format: MM:SS atau HH:MM:SS</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="endTime">Waktu Selesai</label>
+                            <input 
+                                type="text" 
+                                id="endTime" 
+                                placeholder="18:05"
+                                pattern="[0-9]+:[0-5][0-9](:[0-5][0-9])?"
+                                required
+                            >
+                            <div class="time-hint">Format: MM:SS atau HH:MM:SS</div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="submitBtn">
+                        <span class="spinner" id="btnSpinner"></span>
+                        <span id="btnText">🚀 Proses & Download</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Subtitle Downloader Tab -->
+        <div id="subtitleTab" class="tab-content">
+            <div class="card">
+                <div class="error-message" id="subtitleErrorMessage"></div>
+                
+                <form id="subtitleForm">
                     <div class="form-group">
-                        <label for="endTime">Waktu Selesai</label>
+                        <label for="subtitleVideoUrl">URL YouTube</label>
                         <input 
-                            type="text" 
-                            id="endTime" 
-                            placeholder="18:05"
-                            pattern="[0-9]+:[0-5][0-9](:[0-5][0-9])?"
+                            type="url" 
+                            id="subtitleVideoUrl" 
+                            placeholder="https://www.youtube.com/watch?v=..."
                             required
                         >
-                        <div class="time-hint">Format: MM:SS atau HH:MM:SS</div>
                     </div>
+
+                    <button type="submit" class="btn btn-primary" id="subtitleSubmitBtn">
+                        <span class="spinner" id="subtitleBtnSpinner"></span>
+                        <span id="subtitleBtnText">🔍 Cari Subtitle</span>
+                    </button>
+                </form>
+
+                <!-- Subtitle List -->
+                <div id="subtitleList" class="subtitle-list" style="display: none;">
+                    <h4 style="margin-bottom: 15px; color: #e0e0e0;">📋 Subtitle Tersedia</h4>
+                    <div id="subtitleItems"></div>
                 </div>
 
-                <button type="submit" class="btn btn-primary" id="submitBtn">
-                    <span class="spinner" id="btnSpinner"></span>
-                    <span id="btnText">🚀 Proses & Download</span>
-                </button>
-            </form>
+                <!-- Subtitle Video Info -->
+                <div class="video-info" id="subtitleVideoInfo" style="margin-top: 20px;">
+                    <div class="video-header">
+                        <img class="video-thumbnail" id="subtitleThumbnail" src="" alt="Thumbnail">
+                        <div class="video-details">
+                            <h3 id="subtitleVideoTitle"></h3>
+                            <div class="video-meta">
+                                <span id="subtitleVideoUploader">📺 </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- Video Info Card -->
@@ -419,6 +585,21 @@
     </div>
 
     <script>
+        // ========== TAB SWITCHING ==========
+        function switchTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tabName);
+            });
+            
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(tabName + 'Tab').classList.add('active');
+        }
+
+        // ========== VIDEO CLIPPER ==========
         const form = document.getElementById('clipperForm');
         const submitBtn = document.getElementById('submitBtn');
         const btnText = document.getElementById('btnText');
@@ -595,6 +776,173 @@
                 return parseInt(parts[0]) * 3600 + parseInt(parts[1]) * 60 + parseInt(parts[2]);
             }
             return 0;
+        }
+
+        // ========== SUBTITLE DOWNLOADER ==========
+        const subtitleForm = document.getElementById('subtitleForm');
+        const subtitleSubmitBtn = document.getElementById('subtitleSubmitBtn');
+        const subtitleBtnText = document.getElementById('subtitleBtnText');
+        const subtitleBtnSpinner = document.getElementById('subtitleBtnSpinner');
+        const subtitleErrorMessage = document.getElementById('subtitleErrorMessage');
+        const subtitleList = document.getElementById('subtitleList');
+        const subtitleItems = document.getElementById('subtitleItems');
+        const subtitleVideoInfo = document.getElementById('subtitleVideoInfo');
+
+        let currentVideoUrl = '';
+
+        // URL input change - fetch subtitle info
+        let subtitleDebounceTimer;
+        document.getElementById('subtitleVideoUrl').addEventListener('input', (e) => {
+            clearTimeout(subtitleDebounceTimer);
+            const url = e.target.value;
+            
+            if (url.includes('youtube.com') || url.includes('youtu.be')) {
+                subtitleDebounceTimer = setTimeout(() => fetchSubtitleInfo(url), 1000);
+            }
+        });
+
+        async function fetchSubtitleInfo(url) {
+            try {
+                const response = await fetch(`/api/subtitles?url=${encodeURIComponent(url)}`);
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail);
+                }
+                
+                const data = await response.json();
+                currentVideoUrl = url;
+                
+                // Show video info
+                document.getElementById('subtitleThumbnail').src = `https://img.youtube.com/vi/${data.video_id}/mqdefault.jpg`;
+                document.getElementById('subtitleVideoTitle').textContent = data.title;
+                document.getElementById('subtitleVideoUploader').textContent = '📺 ' + data.title.substring(0, 50) + '...';
+                subtitleVideoInfo.classList.add('show');
+                
+                // Show subtitle list
+                renderSubtitleList(data.available_subtitles);
+                hideSubtitleError();
+                
+            } catch (err) {
+                console.error('Error fetching subtitle info:', err);
+                showSubtitleError(err.message);
+            }
+        }
+
+        function renderSubtitleList(subtitles) {
+            subtitleItems.innerHTML = '';
+            
+            const langCodes = Object.keys(subtitles);
+            if (langCodes.length === 0) {
+                subtitleItems.innerHTML = '<p style="color: #888; text-align: center;">Tidak ada subtitle tersedia untuk video ini.</p>';
+                subtitleList.style.display = 'block';
+                return;
+            }
+            
+            langCodes.forEach(langCode => {
+                const sub = subtitles[langCode];
+                const item = document.createElement('div');
+                item.className = 'subtitle-item';
+                
+                const typeClass = sub.type === 'auto' ? 'auto' : '';
+                const typeLabel = sub.type === 'auto' ? '🤖 Otomatis' : '✍️ Manual';
+                
+                item.innerHTML = `
+                    <div class="subtitle-info">
+                        <span class="subtitle-lang">${sub.name} (${langCode})</span>
+                        <span class="subtitle-type ${typeClass}">${typeLabel}</span>
+                    </div>
+                    <div>
+                        <select class="format-select" id="format-${langCode}">
+                            <option value="srt">SRT</option>
+                            <option value="vtt">VTT</option>
+                            <option value="txt">TXT (Plain)</option>
+                        </select>
+                        <button class="btn btn-primary btn-small" onclick="downloadSubtitle('${langCode}')">
+                            📥 Download
+                        </button>
+                    </div>
+                `;
+                
+                subtitleItems.appendChild(item);
+            });
+            
+            subtitleList.style.display = 'block';
+        }
+
+        async function downloadSubtitle(langCode) {
+            const format = document.getElementById(`format-${langCode}`).value;
+            
+            subtitleSubmitBtn.disabled = true;
+            subtitleBtnSpinner.classList.add('show');
+            subtitleBtnText.textContent = 'Mendownload...';
+            
+            try {
+                const response = await fetch('/api/download-subtitle', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        url: currentVideoUrl,
+                        lang: langCode,
+                        format: format
+                    })
+                });
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail);
+                }
+                
+                // Get filename from Content-Disposition header or use default
+                const disposition = response.headers.get('Content-Disposition');
+                let filename = `subtitle_${langCode}.${format}`;
+                if (disposition && disposition.includes('filename=')) {
+                    const match = disposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+                    if (match) filename = match[1].replace(/['"]/g, '');
+                }
+                
+                // Download file
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                a.remove();
+                
+                hideSubtitleError();
+                
+            } catch (err) {
+                showSubtitleError(err.message || 'Gagal mendownload subtitle');
+            } finally {
+                subtitleSubmitBtn.disabled = false;
+                subtitleBtnSpinner.classList.remove('show');
+                subtitleBtnText.textContent = '🔍 Cari Subtitle';
+            }
+        }
+
+        subtitleForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const url = document.getElementById('subtitleVideoUrl').value;
+            
+            if (url.includes('youtube.com') || url.includes('youtu.be')) {
+                await fetchSubtitleInfo(url);
+            } else {
+                showSubtitleError('URL YouTube tidak valid');
+            }
+        });
+
+        function showSubtitleError(message) {
+            subtitleErrorMessage.textContent = `⚠️ ${message}`;
+            subtitleErrorMessage.classList.add('show');
+        }
+
+        function hideSubtitleError() {
+            subtitleErrorMessage.classList.remove('show');
         }
     </script>
 </body>

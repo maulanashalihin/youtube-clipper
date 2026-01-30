@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>YouTube Clipper - Download & Cut Video</title>
+    <title>YouTube Clipper - Download Video & Subtitle</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         * {
             margin: 0;
@@ -12,106 +13,477 @@
             box-sizing: border-box;
         }
 
+        :root {
+            --bg-primary: #0f0f0f;
+            --bg-secondary: #1a1a1a;
+            --bg-card: #212121;
+            --bg-hover: #2a2a2a;
+            --text-primary: #ffffff;
+            --text-secondary: #aaaaaa;
+            --text-muted: #717171;
+            --accent: #ff0000;
+            --accent-hover: #cc0000;
+            --border: #303030;
+            --success: #2ba640;
+            --error: #cc0000;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+        }
+
         body {
-            font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-primary);
             min-height: 100vh;
-            color: #fff;
-            padding: 20px;
+            color: var(--text-primary);
+            line-height: 1.6;
         }
 
         .container {
-            max-width: 800px;
+            max-width: 900px;
             margin: 0 auto;
+            padding: 40px 20px;
         }
 
+        /* Header */
         header {
             text-align: center;
-            padding: 40px 0;
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent), #ff4444);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-icon svg {
+            width: 24px;
+            height: 24px;
+            color: white;
         }
 
         header h1 {
-            font-size: 2.5rem;
+            font-size: 1.75rem;
             font-weight: 700;
-            background: linear-gradient(90deg, #e94560, #ff6b6b);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 10px;
+            letter-spacing: -0.02em;
         }
 
         header p {
-            color: #a0a0a0;
-            font-size: 1.1rem;
+            color: var(--text-secondary);
+            font-size: 1rem;
         }
 
         /* Tab Navigation */
         .tab-nav {
             display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-            padding: 0 10px;
+            gap: 8px;
+            margin-bottom: 24px;
+            background: var(--bg-secondary);
+            padding: 6px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
         }
 
         .tab-btn {
             flex: 1;
-            padding: 14px 20px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 2px solid rgba(255, 255, 255, 0.1);
-            border-radius: 12px;
-            color: #888;
-            font-size: 1rem;
-            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 20px;
+            background: transparent;
+            border: none;
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            font-weight: 500;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: all 0.2s ease;
         }
 
         .tab-btn:hover {
-            background: rgba(255, 255, 255, 0.1);
-            color: #fff;
+            color: var(--text-primary);
+            background: var(--bg-hover);
         }
 
         .tab-btn.active {
-            background: linear-gradient(135deg, #e94560, #c73e54);
-            border-color: transparent;
-            color: #fff;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
         }
 
+        .tab-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Tab Content */
         .tab-content {
             display: none;
         }
 
         .tab-content.active {
             display: block;
+            animation: fadeIn 0.3s ease;
         }
 
-        /* Subtitle specific styles */
+        /* Cards */
+        .card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+        }
+
+        .card + .card {
+            margin-top: 20px;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .input-icon svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        input[type="text"],
+        input[type="url"] {
+            width: 100%;
+            padding: 14px 16px;
+            padding-left: 44px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+
+        input[type="text"]:focus,
+        input[type="url"]:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: var(--bg-primary);
+        }
+
+        input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .time-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .input-hint {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 24px;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-hover);
+            border-color: var(--text-muted);
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 0.85rem;
+        }
+
+        /* Video Info */
+        .video-info {
+            display: none;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+        }
+
+        .video-info.show {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .video-header {
+            display: flex;
+            gap: 16px;
+        }
+
+        .video-thumbnail {
+            width: 160px;
+            height: 90px;
+            border-radius: var(--radius-md);
+            object-fit: cover;
+            flex-shrink: 0;
+            background: var(--bg-card);
+        }
+
+        .video-details {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .video-details h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            line-height: 1.4;
+            margin-bottom: 8px;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .video-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .video-meta span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .video-meta svg {
+            width: 14px;
+            height: 14px;
+            color: var(--text-muted);
+        }
+
+        /* Progress Section */
+        .progress-section {
+            display: none;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+        }
+
+        .progress-section.show {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .progress-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .progress-header h3 {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: var(--bg-card);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 3px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .progress-text {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        /* Result Section */
+        .result-section {
+            display: none;
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .result-section.show {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .result-icon {
+            width: 64px;
+            height: 64px;
+            background: var(--success);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+        }
+
+        .result-icon svg {
+            width: 32px;
+            height: 32px;
+            color: white;
+        }
+
+        .result-section h3 {
+            font-size: 1.25rem;
+            margin-bottom: 8px;
+        }
+
+        .result-section p {
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+        }
+
+        .result-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-width: 280px;
+            margin: 0 auto;
+        }
+
+        /* Subtitle List */
+        .subtitle-section {
+            display: none;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+        }
+
+        .subtitle-section.show {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .subtitle-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .subtitle-header h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .subtitle-header svg {
+            width: 18px;
+            height: 18px;
+            color: var(--text-muted);
+        }
+
         .subtitle-list {
-            max-height: 300px;
+            max-height: 320px;
             overflow-y: auto;
-            background: rgba(0, 0, 0, 0.2);
-            border-radius: 12px;
-            padding: 15px;
-            margin-top: 15px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
         }
 
         .subtitle-item {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 12px 15px;
-            margin-bottom: 8px;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 10px;
-            transition: all 0.2s ease;
-        }
-
-        .subtitle-item:hover {
-            background: rgba(255, 255, 255, 0.1);
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.2s ease;
         }
 
         .subtitle-item:last-child {
-            margin-bottom: 0;
+            border-bottom: none;
+        }
+
+        .subtitle-item:hover {
+            background: var(--bg-hover);
         }
 
         .subtitle-info {
@@ -121,263 +493,90 @@
         }
 
         .subtitle-lang {
-            font-weight: 600;
-            color: #fff;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .subtitle-code {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-family: monospace;
         }
 
         .subtitle-type {
-            font-size: 0.8rem;
-            color: #888;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.75rem;
+            padding: 3px 8px;
+            border-radius: 100px;
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            width: fit-content;
         }
 
         .subtitle-type.auto {
-            color: #4ade80;
+            background: rgba(43, 166, 64, 0.15);
+            color: var(--success);
+        }
+
+        .subtitle-type svg {
+            width: 12px;
+            height: 12px;
+        }
+
+        .subtitle-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
         .format-select {
             padding: 8px 12px;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 8px;
-            color: #fff;
-            font-size: 0.9rem;
-            cursor: pointer;
-            margin-right: 10px;
-        }
-
-        .format-select option {
-            background: #1a1a2e;
-            color: #fff;
-        }
-
-        .btn-small {
-            padding: 8px 16px;
-            font-size: 0.9rem;
-        }
-
-        .card {
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 20px;
-            padding: 30px;
-            margin-bottom: 20px;
-        }
-
-        .form-group {
-            margin-bottom: 20px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 500;
-            color: #e0e0e0;
-        }
-
-        input[type="text"],
-        input[type="url"] {
-            width: 100%;
-            padding: 14px 18px;
-            border: 2px solid rgba(255, 255, 255, 0.1);
-            border-radius: 12px;
-            background: rgba(0, 0, 0, 0.2);
-            color: #fff;
-            font-size: 1rem;
-            transition: all 0.3s ease;
-        }
-
-        input[type="text"]:focus,
-        input[type="url"]:focus {
-            outline: none;
-            border-color: #e94560;
-            background: rgba(0, 0, 0, 0.3);
-        }
-
-        input::placeholder {
-            color: #666;
-        }
-
-        .time-inputs {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-        }
-
-        .time-hint {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
             font-size: 0.85rem;
-            color: #888;
-            margin-top: 5px;
-        }
-
-        .btn {
-            padding: 14px 28px;
-            border: none;
-            border-radius: 12px;
-            font-size: 1rem;
-            font-weight: 600;
             cursor: pointer;
-            transition: all 0.3s ease;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
         }
 
-        .btn-primary {
-            background: linear-gradient(135deg, #e94560, #c73e54);
-            color: #fff;
-            width: 100%;
-        }
-
-        .btn-primary:hover:not(:disabled) {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 30px rgba(233, 69, 96, 0.3);
-        }
-
-        .btn-primary:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
-
-        .btn-secondary {
-            background: rgba(255, 255, 255, 0.1);
-            color: #fff;
-        }
-
-        .btn-secondary:hover {
-            background: rgba(255, 255, 255, 0.2);
-        }
-
-        /* Video Info Card */
-        .video-info {
-            display: none;
-            animation: fadeIn 0.5s ease;
-        }
-
-        .video-info.show {
-            display: block;
-        }
-
-        .video-header {
-            display: flex;
-            gap: 20px;
-            margin-bottom: 20px;
-        }
-
-        .video-thumbnail {
-            width: 200px;
-            height: 112px;
-            border-radius: 12px;
-            object-fit: cover;
-            flex-shrink: 0;
-        }
-
-        .video-details h3 {
-            font-size: 1.2rem;
-            margin-bottom: 8px;
-            line-height: 1.4;
-        }
-
-        .video-meta {
-            color: #888;
-            font-size: 0.9rem;
-        }
-
-        .video-meta span {
-            display: block;
-            margin-bottom: 4px;
-        }
-
-        /* Progress Section */
-        .progress-section {
-            display: none;
-            margin-top: 20px;
-        }
-
-        .progress-section.show {
-            display: block;
-            animation: fadeIn 0.5s ease;
-        }
-
-        .progress-bar {
-            height: 10px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 5px;
-            overflow: hidden;
-            margin-bottom: 10px;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #e94560, #ff6b6b);
-            border-radius: 5px;
-            transition: width 0.3s ease;
-            width: 0%;
-        }
-
-        .progress-text {
-            text-align: center;
-            color: #ccc;
-            font-size: 0.95rem;
-        }
-
-        /* Result Section */
-        .result-section {
-            display: none;
-            text-align: center;
-            padding: 30px;
-            animation: fadeIn 0.5s ease;
-        }
-
-        .result-section.show {
-            display: block;
-        }
-
-        .success-icon {
-            width: 80px;
-            height: 80px;
-            background: linear-gradient(135deg, #4ade80, #22c55e);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 20px;
-            font-size: 40px;
-        }
-
-        .result-section h3 {
-            font-size: 1.5rem;
-            margin-bottom: 10px;
-        }
-
-        .result-section p {
-            color: #888;
-            margin-bottom: 25px;
+        .format-select:focus {
+            outline: none;
+            border-color: var(--accent);
         }
 
         /* Error Message */
         .error-message {
-            background: rgba(233, 69, 96, 0.2);
-            border: 1px solid rgba(233, 69, 96, 0.4);
-            border-radius: 12px;
-            padding: 15px 20px;
-            color: #ff9aa5;
-            margin-bottom: 20px;
             display: none;
-            animation: shake 0.5s ease;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 14px 16px;
+            background: rgba(204, 0, 0, 0.1);
+            border: 1px solid rgba(204, 0, 0, 0.3);
+            border-radius: var(--radius-md);
+            color: #ff6b6b;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
         }
 
         .error-message.show {
-            display: block;
+            display: flex;
+        }
+
+        .error-message svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            margin-top: 2px;
         }
 
         /* Loading Spinner */
         .spinner {
-            width: 20px;
-            height: 20px;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            border-top-color: #fff;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-top-color: white;
             border-radius: 50%;
             animation: spin 1s linear infinite;
             display: none;
@@ -387,33 +586,74 @@
             display: inline-block;
         }
 
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 40px 0 20px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        footer a {
+            color: var(--text-secondary);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            color: var(--text-primary);
+        }
+
+        /* Animations */
         @keyframes spin {
             to { transform: rotate(360deg); }
         }
 
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
+            from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-5px); }
-            75% { transform: translateX(5px); }
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
         }
 
-        /* Footer */
-        footer {
-            text-align: center;
-            padding: 30px;
-            color: #666;
-            font-size: 0.9rem;
+        ::-webkit-scrollbar-track {
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: var(--radius-sm);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
         }
 
         /* Responsive */
         @media (max-width: 600px) {
+            .container {
+                padding: 20px 16px;
+            }
+
             header h1 {
-                font-size: 1.8rem;
+                font-size: 1.5rem;
+            }
+
+            .tab-btn {
+                padding: 10px 14px;
+                font-size: 0.875rem;
+            }
+
+            .tab-btn svg {
+                display: none;
+            }
+
+            .card {
+                padding: 20px;
             }
 
             .time-inputs {
@@ -429,170 +669,232 @@
                 height: auto;
                 aspect-ratio: 16/9;
             }
+
+            .subtitle-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+
+            .subtitle-actions {
+                width: 100%;
+            }
+
+            .subtitle-actions .btn {
+                flex: 1;
+            }
         }
     </style>
 </head>
 <body>
     <div class="container">
         <header>
-            <h1>🎬 YouTube Clipper</h1>
-            <p>Download dan potong video YouTube dengan mudah</p>
+            <div class="logo">
+                <div class="logo-icon">
+                    <i data-lucide="film"></i>
+                </div>
+                <h1>YouTube Clipper</h1>
+            </div>
+            <p>Download video & subtitle dengan mudah</p>
         </header>
 
-        <!-- Tab Navigation -->
-        <div class="tab-nav">
+        <nav class="tab-nav">
             <button class="tab-btn active" data-tab="clipper" onclick="switchTab('clipper')">
-                ✂️ Video Clipper
+                <i data-lucide="scissors"></i>
+                <span>Video Clipper</span>
             </button>
             <button class="tab-btn" data-tab="subtitle" onclick="switchTab('subtitle')">
-                📝 Subtitle Downloader
+                <i data-lucide="subtitles"></i>
+                <span>Subtitle</span>
             </button>
-        </div>
+        </nav>
 
         <!-- Video Clipper Tab -->
         <div id="clipperTab" class="tab-content active">
             <div class="card">
-                <div class="error-message" id="errorMessage"></div>
+                <div class="error-message" id="clipperError">
+                    <i data-lucide="alert-circle"></i>
+                    <span id="clipperErrorText"></span>
+                </div>
                 
                 <form id="clipperForm">
                     <div class="form-group">
                         <label for="videoUrl">URL YouTube</label>
-                        <input 
-                            type="url" 
-                            id="videoUrl" 
-                            placeholder="https://www.youtube.com/watch?v=..."
-                            required
-                        >
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <i data-lucide="link"></i>
+                            </span>
+                            <input 
+                                type="url" 
+                                id="videoUrl" 
+                                placeholder="https://www.youtube.com/watch?v=..."
+                                required
+                            >
+                        </div>
                     </div>
 
                     <div class="time-inputs">
                         <div class="form-group">
                             <label for="startTime">Waktu Mulai</label>
-                            <input 
-                                type="text" 
-                                id="startTime" 
-                                placeholder="16:35"
-                                pattern="[0-9]+:[0-5][0-9](:[0-5][0-9])?"
-                                required
-                            >
-                            <div class="time-hint">Format: MM:SS atau HH:MM:SS</div>
+                            <div class="input-wrapper">
+                                <span class="input-icon">
+                                    <i data-lucide="play-circle"></i>
+                                </span>
+                                <input 
+                                    type="text" 
+                                    id="startTime" 
+                                    placeholder="00:00"
+                                    pattern="[0-9]+:[0-5][0-9](:[0-5][0-9])?"
+                                    required
+                                >
+                            </div>
+                            <div class="input-hint">Format: MM:SS atau HH:MM:SS</div>
                         </div>
 
                         <div class="form-group">
                             <label for="endTime">Waktu Selesai</label>
-                            <input 
-                                type="text" 
-                                id="endTime" 
-                                placeholder="18:05"
-                                pattern="[0-9]+:[0-5][0-9](:[0-5][0-9])?"
-                                required
-                            >
-                            <div class="time-hint">Format: MM:SS atau HH:MM:SS</div>
+                            <div class="input-wrapper">
+                                <span class="input-icon">
+                                    <i data-lucide="stop-circle"></i>
+                                </span>
+                                <input 
+                                    type="text" 
+                                    id="endTime" 
+                                    placeholder="00:00"
+                                    pattern="[0-9]+:[0-5][0-9](:[0-5][0-9])?"
+                                    required
+                                >
+                            </div>
+                            <div class="input-hint">Format: MM:SS atau HH:MM:SS</div>
                         </div>
                     </div>
 
-                    <button type="submit" class="btn btn-primary" id="submitBtn">
-                        <span class="spinner" id="btnSpinner"></span>
-                        <span id="btnText">🚀 Proses & Download</span>
-                    </button>
-                </form>
-            </div>
-        </div>
-
-        <!-- Subtitle Downloader Tab -->
-        <div id="subtitleTab" class="tab-content">
-            <div class="card">
-                <div class="error-message" id="subtitleErrorMessage"></div>
-                
-                <form id="subtitleForm">
-                    <div class="form-group">
-                        <label for="subtitleVideoUrl">URL YouTube</label>
-                        <input 
-                            type="url" 
-                            id="subtitleVideoUrl" 
-                            placeholder="https://www.youtube.com/watch?v=..."
-                            required
-                        >
-                    </div>
-
-                    <button type="submit" class="btn btn-primary" id="subtitleSubmitBtn">
-                        <span class="spinner" id="subtitleBtnSpinner"></span>
-                        <span id="subtitleBtnText">🔍 Cari Subtitle</span>
+                    <button type="submit" class="btn btn-primary" id="clipperSubmit">
+                        <span class="spinner" id="clipperSpinner"></span>
+                        <i data-lucide="download" id="clipperIcon"></i>
+                        <span id="clipperBtnText">Proses & Download</span>
                     </button>
                 </form>
 
-                <!-- Subtitle List -->
-                <div id="subtitleList" class="subtitle-list" style="display: none;">
-                    <h4 style="margin-bottom: 15px; color: #e0e0e0;">📋 Subtitle Tersedia</h4>
-                    <div id="subtitleItems"></div>
-                </div>
-
-                <!-- Subtitle Video Info -->
-                <div class="video-info" id="subtitleVideoInfo" style="margin-top: 20px;">
+                <!-- Video Info -->
+                <div class="video-info" id="clipperVideoInfo">
                     <div class="video-header">
-                        <img class="video-thumbnail" id="subtitleThumbnail" src="" alt="Thumbnail">
+                        <img class="video-thumbnail" id="clipperThumbnail" src="" alt="Thumbnail">
                         <div class="video-details">
-                            <h3 id="subtitleVideoTitle"></h3>
+                            <h3 id="clipperTitle"></h3>
                             <div class="video-meta">
-                                <span id="subtitleVideoUploader">📺 </span>
+                                <span>
+                                    <i data-lucide="user"></i>
+                                    <span id="clipperUploader"></span>
+                                </span>
+                                <span>
+                                    <i data-lucide="clock"></i>
+                                    <span id="clipperDuration"></span>
+                                </span>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-        </div>
 
-        <!-- Video Info Card -->
-        <div class="card video-info" id="videoInfo">
-            <div class="video-header">
-                <img class="video-thumbnail" id="thumbnail" src="" alt="Thumbnail">
-                <div class="video-details">
-                    <h3 id="videoTitle"></h3>
-                    <div class="video-meta">
-                        <span id="videoUploader">📺 </span>
-                        <span id="videoDuration">⏱️ </span>
+                <!-- Progress -->
+                <div class="progress-section" id="clipperProgress">
+                    <div class="progress-header">
+                        <i data-lucide="loader" class="spin"></i>
+                        <h3>Memproses Video</h3>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="clipperProgressBar"></div>
+                    </div>
+                    <div class="progress-text" id="clipperProgressText">Mempersiapkan...</div>
+                </div>
+
+                <!-- Result -->
+                <div class="result-section" id="clipperResult">
+                    <div class="result-icon">
+                        <i data-lucide="check"></i>
+                    </div>
+                    <h3>Berhasil!</h3>
+                    <p>Video clip sudah siap diunduh</p>
+                    <div class="result-actions">
+                        <a id="clipperDownload" href="#" class="btn btn-primary">
+                            <i data-lucide="download"></i>
+                            Download Video
+                        </a>
+                        <button class="btn btn-secondary" onclick="resetClipper()">
+                            <i data-lucide="refresh-cw"></i>
+                            Potong Video Lain
+                        </button>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Progress Section -->
-        <div class="card progress-section" id="progressSection">
-            <h3 style="margin-bottom: 20px; text-align: center;">⏳ Memproses Video...</h3>
-            <div class="progress-bar">
-                <div class="progress-fill" id="progressFill"></div>
-            </div>
-            <div class="progress-text" id="progressText">Mempersiapkan...</div>
-        </div>
+        <!-- Subtitle Tab -->
+        <div id="subtitleTab" class="tab-content">
+            <div class="card">
+                <div class="error-message" id="subtitleError">
+                    <i data-lucide="alert-circle"></i>
+                    <span id="subtitleErrorText"></span>
+                </div>
+                
+                <form id="subtitleForm">
+                    <div class="form-group">
+                        <label for="subtitleUrl">URL YouTube</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <i data-lucide="link"></i>
+                            </span>
+                            <input 
+                                type="url" 
+                                id="subtitleUrl" 
+                                placeholder="https://www.youtube.com/watch?v=..."
+                                required
+                            >
+                        </div>
+                    </div>
 
-        <!-- Result Section -->
-        <div class="card result-section" id="resultSection">
-            <div class="success-icon">✓</div>
-            <h3>Berhasil!</h3>
-            <p>Video clip sudah siap diunduh</p>
-            <a id="downloadBtn" href="#" class="btn btn-primary" style="max-width: 300px; margin: 0 auto;">
-                📥 Download Video
-            </a>
-            <br><br>
-            <button class="btn btn-secondary" onclick="resetForm()">
-                🔄 Potong Video Lain
-            </button>
+                    <button type="submit" class="btn btn-primary" id="subtitleSubmit">
+                        <span class="spinner" id="subtitleSpinner"></span>
+                        <i data-lucide="search" id="subtitleIcon"></i>
+                        <span id="subtitleBtnText">Cari Subtitle</span>
+                    </button>
+                </form>
+
+                <!-- Subtitle Video Info -->
+                <div class="video-info" id="subtitleVideoInfo">
+                    <div class="video-header">
+                        <img class="video-thumbnail" id="subtitleThumbnail" src="" alt="Thumbnail">
+                        <div class="video-details">
+                            <h3 id="subtitleTitle"></h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Subtitle List -->
+                <div class="subtitle-section" id="subtitleSection">
+                    <div class="subtitle-header">
+                        <i data-lucide="list"></i>
+                        <h4>Subtitle Tersedia</h4>
+                    </div>
+                    <div class="subtitle-list" id="subtitleList"></div>
+                </div>
+            </div>
         </div>
 
         <footer>
-            <p>Made with ❤️ | Mendukung Full HD (1080p)</p>
+            <p>Made with care for local use</p>
         </footer>
     </div>
 
     <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
         // ========== TAB SWITCHING ==========
         function switchTab(tabName) {
-            // Update tab buttons
             document.querySelectorAll('.tab-btn').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.tab === tabName);
             });
-            
-            // Update tab content
             document.querySelectorAll('.tab-content').forEach(content => {
                 content.classList.remove('active');
             });
@@ -600,27 +902,28 @@
         }
 
         // ========== VIDEO CLIPPER ==========
-        const form = document.getElementById('clipperForm');
-        const submitBtn = document.getElementById('submitBtn');
-        const btnText = document.getElementById('btnText');
-        const btnSpinner = document.getElementById('btnSpinner');
-        const errorMessage = document.getElementById('errorMessage');
-        const videoInfo = document.getElementById('videoInfo');
-        const progressSection = document.getElementById('progressSection');
-        const resultSection = document.getElementById('resultSection');
+        const clipperForm = document.getElementById('clipperForm');
+        const clipperSubmit = document.getElementById('clipperSubmit');
+        const clipperBtnText = document.getElementById('clipperBtnText');
+        const clipperSpinner = document.getElementById('clipperSpinner');
+        const clipperIcon = document.getElementById('clipperIcon');
+        const clipperError = document.getElementById('clipperError');
+        const clipperErrorText = document.getElementById('clipperErrorText');
+        const clipperVideoInfo = document.getElementById('clipperVideoInfo');
+        const clipperProgress = document.getElementById('clipperProgress');
+        const clipperResult = document.getElementById('clipperResult');
 
-        // URL input change - fetch video info
         let debounceTimer;
         document.getElementById('videoUrl').addEventListener('input', (e) => {
             clearTimeout(debounceTimer);
             const url = e.target.value;
             
             if (url.includes('youtube.com') || url.includes('youtu.be')) {
-                debounceTimer = setTimeout(() => fetchVideoInfo(url), 1000);
+                debounceTimer = setTimeout(() => fetchClipperVideoInfo(url), 800);
             }
         });
 
-        async function fetchVideoInfo(url) {
+        async function fetchClipperVideoInfo(url) {
             try {
                 const response = await fetch(`/api/video-info?url=${encodeURIComponent(url)}`);
                 
@@ -631,63 +934,54 @@
                 
                 const data = await response.json();
                 
-                // Show video info
-                document.getElementById('thumbnail').src = data.thumbnail;
-                document.getElementById('videoTitle').textContent = data.title;
-                document.getElementById('videoUploader').textContent = `📺 ${data.uploader}`;
-                document.getElementById('videoDuration').textContent = `⏱️ ${data.duration_string}`;
+                document.getElementById('clipperThumbnail').src = data.thumbnail;
+                document.getElementById('clipperTitle').textContent = data.title;
+                document.getElementById('clipperUploader').textContent = data.uploader;
+                document.getElementById('clipperDuration').textContent = data.duration_string;
                 
-                videoInfo.classList.add('show');
-                hideError();
+                clipperVideoInfo.classList.add('show');
+                hideClipperError();
                 
             } catch (err) {
-                console.error('Error fetching video info:', err);
+                console.error('Error:', err);
             }
         }
 
-        form.addEventListener('submit', async (e) => {
+        clipperForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             
             const url = document.getElementById('videoUrl').value;
             const startTime = document.getElementById('startTime').value;
             const endTime = document.getElementById('endTime').value;
             
-            // Validate
             if (!validateTimeFormat(startTime) || !validateTimeFormat(endTime)) {
-                showError('Format waktu tidak valid. Gunakan format MM:SS atau HH:MM:SS');
+                showClipperError('Format waktu tidak valid. Gunakan MM:SS atau HH:MM:SS');
                 return;
             }
             
-            // Parse times for comparison
             const startSeconds = timeToSeconds(startTime);
             const endSeconds = timeToSeconds(endTime);
             
             if (startSeconds >= endSeconds) {
-                showError('Waktu mulai harus lebih kecil dari waktu selesai');
+                showClipperError('Waktu mulai harus lebih kecil dari waktu selesai');
                 return;
             }
             
             if (endSeconds - startSeconds > 600) {
-                showError('Durasi clip maksimal 10 menit');
+                showClipperError('Durasi clip maksimal 10 menit');
                 return;
             }
             
-            hideError();
-            setLoading(true);
-            progressSection.classList.add('show');
-            videoInfo.classList.remove('show');
+            hideClipperError();
+            setClipperLoading(true);
+            clipperProgress.classList.add('show');
+            clipperVideoInfo.classList.remove('show');
             
             try {
                 const response = await fetch('/api/download', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        url,
-                        start_time: startTime,
-                        end_time: endTime
-                    })
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url, start_time: startTime, end_time: endTime })
                 });
                 
                 if (!response.ok) {
@@ -696,108 +990,88 @@
                 }
                 
                 const data = await response.json();
-                
-                // Start polling for progress
-                pollProgress(data.download_id);
+                pollClipperProgress(data.download_id);
                 
             } catch (err) {
-                setLoading(false);
-                progressSection.classList.remove('show');
-                showError(err.message || 'Terjadi kesalahan saat memproses video');
+                setClipperLoading(false);
+                clipperProgress.classList.remove('show');
+                showClipperError(err.message || 'Terjadi kesalahan saat memproses video');
             }
         });
 
-        async function pollProgress(downloadId) {
+        async function pollClipperProgress(downloadId) {
             const pollInterval = setInterval(async () => {
                 try {
                     const response = await fetch(`/api/progress/${downloadId}`);
                     const data = await response.json();
                     
-                    // Update progress UI
-                    document.getElementById('progressFill').style.width = `${data.progress}%`;
-                    document.getElementById('progressText').textContent = data.message;
+                    document.getElementById('clipperProgressBar').style.width = `${data.progress}%`;
+                    document.getElementById('clipperProgressText').textContent = data.message;
                     
                     if (data.status === 'completed') {
                         clearInterval(pollInterval);
-                        setLoading(false);
-                        progressSection.classList.remove('show');
-                        showResult(data.download_url);
+                        setClipperLoading(false);
+                        clipperProgress.classList.remove('show');
+                        document.getElementById('clipperDownload').href = data.download_url;
+                        clipperResult.classList.add('show');
                     } else if (data.status === 'error') {
                         clearInterval(pollInterval);
-                        setLoading(false);
-                        progressSection.classList.remove('show');
-                        showError(data.message);
+                        setClipperLoading(false);
+                        clipperProgress.classList.remove('show');
+                        showClipperError(data.message);
                     }
                     
                 } catch (err) {
-                    console.error('Error polling progress:', err);
+                    console.error('Error polling:', err);
                 }
             }, 1000);
         }
 
-        function showResult(downloadUrl) {
-            document.getElementById('downloadBtn').href = downloadUrl;
-            resultSection.classList.add('show');
+        function resetClipper() {
+            clipperForm.reset();
+            clipperResult.classList.remove('show');
+            clipperVideoInfo.classList.remove('show');
+            document.getElementById('clipperProgressBar').style.width = '0%';
+            hideClipperError();
         }
 
-        function resetForm() {
-            form.reset();
-            resultSection.classList.remove('show');
-            videoInfo.classList.remove('show');
-            document.getElementById('progressFill').style.width = '0%';
-            hideError();
+        function setClipperLoading(loading) {
+            clipperSubmit.disabled = loading;
+            clipperSpinner.classList.toggle('show', loading);
+            clipperIcon.style.display = loading ? 'none' : 'block';
+            clipperBtnText.textContent = loading ? 'Memproses...' : 'Proses & Download';
         }
 
-        function setLoading(loading) {
-            submitBtn.disabled = loading;
-            btnSpinner.classList.toggle('show', loading);
-            btnText.textContent = loading ? 'Memproses...' : '🚀 Proses & Download';
+        function showClipperError(message) {
+            clipperErrorText.textContent = message;
+            clipperError.classList.add('show');
         }
 
-        function showError(message) {
-            errorMessage.textContent = `⚠️ ${message}`;
-            errorMessage.classList.add('show');
-        }
-
-        function hideError() {
-            errorMessage.classList.remove('show');
-        }
-
-        function validateTimeFormat(time) {
-            const regex = /^\d+:[0-5]\d(:[0-5]\d)?$/;
-            return regex.test(time);
-        }
-
-        function timeToSeconds(timeStr) {
-            const parts = timeStr.split(':');
-            if (parts.length === 2) {
-                return parseInt(parts[0]) * 60 + parseInt(parts[1]);
-            } else if (parts.length === 3) {
-                return parseInt(parts[0]) * 3600 + parseInt(parts[1]) * 60 + parseInt(parts[2]);
-            }
-            return 0;
+        function hideClipperError() {
+            clipperError.classList.remove('show');
         }
 
         // ========== SUBTITLE DOWNLOADER ==========
         const subtitleForm = document.getElementById('subtitleForm');
-        const subtitleSubmitBtn = document.getElementById('subtitleSubmitBtn');
+        const subtitleSubmit = document.getElementById('subtitleSubmit');
         const subtitleBtnText = document.getElementById('subtitleBtnText');
-        const subtitleBtnSpinner = document.getElementById('subtitleBtnSpinner');
-        const subtitleErrorMessage = document.getElementById('subtitleErrorMessage');
-        const subtitleList = document.getElementById('subtitleList');
-        const subtitleItems = document.getElementById('subtitleItems');
+        const subtitleSpinner = document.getElementById('subtitleSpinner');
+        const subtitleIcon = document.getElementById('subtitleIcon');
+        const subtitleError = document.getElementById('subtitleError');
+        const subtitleErrorText = document.getElementById('subtitleErrorText');
         const subtitleVideoInfo = document.getElementById('subtitleVideoInfo');
+        const subtitleSection = document.getElementById('subtitleSection');
+        const subtitleList = document.getElementById('subtitleList');
 
         let currentVideoUrl = '';
 
-        // URL input change - fetch subtitle info
         let subtitleDebounceTimer;
-        document.getElementById('subtitleVideoUrl').addEventListener('input', (e) => {
+        document.getElementById('subtitleUrl').addEventListener('input', (e) => {
             clearTimeout(subtitleDebounceTimer);
             const url = e.target.value;
             
             if (url.includes('youtube.com') || url.includes('youtu.be')) {
-                subtitleDebounceTimer = setTimeout(() => fetchSubtitleInfo(url), 1000);
+                subtitleDebounceTimer = setTimeout(() => fetchSubtitleInfo(url), 800);
             }
         });
 
@@ -813,81 +1087,85 @@
                 const data = await response.json();
                 currentVideoUrl = url;
                 
-                // Show video info
                 document.getElementById('subtitleThumbnail').src = `https://img.youtube.com/vi/${data.video_id}/mqdefault.jpg`;
-                document.getElementById('subtitleVideoTitle').textContent = data.title;
-                document.getElementById('subtitleVideoUploader').textContent = '📺 ' + data.title.substring(0, 50) + '...';
+                document.getElementById('subtitleTitle').textContent = data.title;
                 subtitleVideoInfo.classList.add('show');
                 
-                // Show subtitle list
                 renderSubtitleList(data.available_subtitles);
                 hideSubtitleError();
                 
             } catch (err) {
-                console.error('Error fetching subtitle info:', err);
                 showSubtitleError(err.message);
             }
         }
 
         function renderSubtitleList(subtitles) {
-            subtitleItems.innerHTML = '';
+            subtitleList.innerHTML = '';
             
             const langCodes = Object.keys(subtitles);
             if (langCodes.length === 0) {
-                subtitleItems.innerHTML = '<p style="color: #888; text-align: center;">Tidak ada subtitle tersedia untuk video ini.</p>';
-                subtitleList.style.display = 'block';
+                subtitleList.innerHTML = '<div style="padding: 40px; text-align: center; color: var(--text-muted);">Tidak ada subtitle tersedia untuk video ini.</div>';
+                subtitleSection.classList.add('show');
                 return;
             }
             
-            langCodes.forEach(langCode => {
+            // Sort: manual first, then auto
+            const sortedCodes = langCodes.sort((a, b) => {
+                const aIsAuto = subtitles[a].type === 'auto';
+                const bIsAuto = subtitles[b].type === 'auto';
+                if (aIsAuto === bIsAuto) return a.localeCompare(b);
+                return aIsAuto ? 1 : -1;
+            });
+            
+            sortedCodes.forEach(langCode => {
                 const sub = subtitles[langCode];
                 const item = document.createElement('div');
                 item.className = 'subtitle-item';
                 
-                const typeClass = sub.type === 'auto' ? 'auto' : '';
-                const typeLabel = sub.type === 'auto' ? '🤖 Otomatis' : '✍️ Manual';
+                const isAuto = sub.type === 'auto';
                 
                 item.innerHTML = `
                     <div class="subtitle-info">
-                        <span class="subtitle-lang">${sub.name} (${langCode})</span>
-                        <span class="subtitle-type ${typeClass}">${typeLabel}</span>
+                        <span class="subtitle-lang">${sub.name}</span>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <span class="subtitle-code">${langCode}</span>
+                            <span class="subtitle-type ${isAuto ? 'auto' : ''}">
+                                <i data-lucide="${isAuto ? 'bot' : 'pen-tool'}"></i>
+                                ${isAuto ? 'Auto-generated' : 'Manual'}
+                            </span>
+                        </div>
                     </div>
-                    <div>
+                    <div class="subtitle-actions">
                         <select class="format-select" id="format-${langCode}">
                             <option value="srt">SRT</option>
                             <option value="vtt">VTT</option>
-                            <option value="txt">TXT (Plain)</option>
+                            <option value="txt">TXT</option>
                         </select>
                         <button class="btn btn-primary btn-small" onclick="downloadSubtitle('${langCode}')">
-                            📥 Download
+                            <i data-lucide="download" style="width: 14px; height: 14px;"></i>
+                            Download
                         </button>
                     </div>
                 `;
                 
-                subtitleItems.appendChild(item);
+                subtitleList.appendChild(item);
             });
             
-            subtitleList.style.display = 'block';
+            // Re-init icons for new elements
+            lucide.createIcons();
+            subtitleSection.classList.add('show');
         }
 
         async function downloadSubtitle(langCode) {
             const format = document.getElementById(`format-${langCode}`).value;
             
-            subtitleSubmitBtn.disabled = true;
-            subtitleBtnSpinner.classList.add('show');
-            subtitleBtnText.textContent = 'Mendownload...';
+            setSubtitleLoading(true);
             
             try {
                 const response = await fetch('/api/download-subtitle', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        url: currentVideoUrl,
-                        lang: langCode,
-                        format: format
-                    })
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url: currentVideoUrl, lang: langCode, format })
                 });
                 
                 if (!response.ok) {
@@ -895,7 +1173,6 @@
                     throw new Error(error.detail);
                 }
                 
-                // Get filename from Content-Disposition header or use default
                 const disposition = response.headers.get('Content-Disposition');
                 let filename = `subtitle_${langCode}.${format}`;
                 if (disposition && disposition.includes('filename=')) {
@@ -903,7 +1180,6 @@
                     if (match) filename = match[1].replace(/['"]/g, '');
                 }
                 
-                // Download file
                 const blob = await response.blob();
                 const url = window.URL.createObjectURL(blob);
                 const a = document.createElement('a');
@@ -919,15 +1195,13 @@
             } catch (err) {
                 showSubtitleError(err.message || 'Gagal mendownload subtitle');
             } finally {
-                subtitleSubmitBtn.disabled = false;
-                subtitleBtnSpinner.classList.remove('show');
-                subtitleBtnText.textContent = '🔍 Cari Subtitle';
+                setSubtitleLoading(false);
             }
         }
 
         subtitleForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const url = document.getElementById('subtitleVideoUrl').value;
+            const url = document.getElementById('subtitleUrl').value;
             
             if (url.includes('youtube.com') || url.includes('youtu.be')) {
                 await fetchSubtitleInfo(url);
@@ -936,13 +1210,36 @@
             }
         });
 
+        function setSubtitleLoading(loading) {
+            subtitleSubmit.disabled = loading;
+            subtitleSpinner.classList.toggle('show', loading);
+            subtitleIcon.style.display = loading ? 'none' : 'block';
+            subtitleBtnText.textContent = loading ? 'Mendownload...' : 'Cari Subtitle';
+        }
+
         function showSubtitleError(message) {
-            subtitleErrorMessage.textContent = `⚠️ ${message}`;
-            subtitleErrorMessage.classList.add('show');
+            subtitleErrorText.textContent = message;
+            subtitleError.classList.add('show');
         }
 
         function hideSubtitleError() {
-            subtitleErrorMessage.classList.remove('show');
+            subtitleError.classList.remove('show');
+        }
+
+        // ========== UTILS ==========
+        function validateTimeFormat(time) {
+            const regex = /^\d+:[0-5]\d(:[0-5]\d)?$/;
+            return regex.test(time);
+        }
+
+        function timeToSeconds(timeStr) {
+            const parts = timeStr.split(':');
+            if (parts.length === 2) {
+                return parseInt(parts[0]) * 60 + parseInt(parts[1]);
+            } else if (parts.length === 3) {
+                return parseInt(parts[0]) * 3600 + parseInt(parts[1]) * 60 + parseInt(parts[2]);
+            }
+            return 0;
         }
     </script>
 </body>

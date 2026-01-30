@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  youtube-clipper:
+    build: .
+    container_name: youtube-clipper
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./downloads:/app/downloads
+      - ./logs:/app/logs
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+    # For better performance on larger videos
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 512M
+
+  # Optional: Nginx reverse proxy with SSL
+  nginx:
+    image: nginx:alpine
+    container_name: youtube-clipper-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+      - ./downloads:/var/www/downloads:ro
+    depends_on:
+      - youtube-clipper
+    restart: unless-stopped
+    profiles:
+      - with-nginx

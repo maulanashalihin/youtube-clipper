@@ -12,7 +12,21 @@ Aplikasi web untuk mendownload dan memotong video YouTube dengan kualitas Full H
 
 ## 🚀 Cara Menjalankan
 
-### 1. Install FFmpeg
+### 1. Install Python
+
+Minimal **Python 3.11** (disarankan 3.11+ untuk kompatibilitas terbaik).
+
+Cek versi Python:
+```bash
+python3 --version
+```
+
+Kalau belum ada, install dulu:
+- **macOS**: `brew install python@3.11`
+- **Ubuntu/Debian**: `sudo apt-get install python3.11 python3.11-pip`
+- **Windows**: Download dari [python.org](https://python.org)
+
+### 2. Install FFmpeg
 
 **macOS:**
 ```bash
@@ -28,13 +42,13 @@ sudo apt-get install ffmpeg
 **Windows:**
 Download dari [https://ffmpeg.org/download.html](https://ffmpeg.org/download.html) dan tambahkan ke PATH.
 
-### 2. Install Python Dependencies
+### 3. Install Python Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 3. Jalankan Aplikasi
+### 4. Jalankan Aplikasi
 
 **Cara 1 - Menggunakan script:**
 ```bash
